@@ -82,7 +82,7 @@ inline void check(NppStatus status, const char* expression,
  * @param minor Minor compute capability version.
  * @return The matching count, or the last known count for an unknown version.
  */
-inline int _ConvertSMVer2Cores(int major, int minor)
+int _ConvertSMVer2Cores(int major, int minor)
 {
     // Defines for GPU Architecture types (using the SM version to determine
     // the # of cores per SM
@@ -149,7 +149,7 @@ inline int _ConvertSMVer2Cores(int major, int minor)
  * @param minor Minor compute capability version.
  * @return A static architecture name. Unknown versions use the last named entry.
  */
-inline const char *_ConvertSMVer2ArchName(int major, int minor)
+const char *_ConvertSMVer2ArchName(int major, int minor)
 {
     // Defines for GPU Architecture types (using the SM version to determine
     // the GPU Arch name)
@@ -223,7 +223,7 @@ inline const char *_ConvertSMVer2ArchName(int major, int minor)
  * @note Exits with failure if no eligible device exists or the clock-rate query
  * returns an unexpected error.
  */
-inline int gpuGetMaxGflopsDeviceId()
+int gpuGetMaxGflopsDeviceId()
 {
     int current_device = 0;
     int max_perf_device = 0;
@@ -305,7 +305,7 @@ inline int gpuGetMaxGflopsDeviceId()
  * @throws GpuCheckFailure If a checked CUDA Runtime call fails.
  * @see gpuGetMaxGflopsDeviceId() for device ranking and termination conditions.
  */
-inline void findCudaDevice(const char *programName)
+void findCudaDevice(const char *programName)
 {
     const int deviceId = gpuGetMaxGflopsDeviceId();
     checkCudaErrors(cudaSetDevice(deviceId));

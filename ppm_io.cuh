@@ -33,7 +33,7 @@
 namespace ppm {
 
 /// Number of channels in a packed RGB pixel.
-inline constexpr std::size_t rgbChannels = 3;
+constexpr std::size_t rgbChannels = 3;
 
 /**
  * @brief Read packed one-byte samples from a binary P5 PGM or P6 PPM file.
@@ -48,7 +48,7 @@ inline constexpr std::size_t rgbChannels = 3;
  * @note The caller owns any newly allocated buffer and must free it, even if
  * a subsequent read fails.
  */
-inline bool readNetpbm(const char *file, unsigned char **data, unsigned int *w,
+bool readNetpbm(const char *file, unsigned char **data, unsigned int *w,
                       unsigned int *h, unsigned int *channels)
 {
     FILE *fp = NULL;
@@ -163,7 +163,7 @@ inline bool readNetpbm(const char *file, unsigned char **data, unsigned int *w,
  * @return The resolved path if the file can be opened for reading, or an empty string.
  * @throws std::filesystem::filesystem_error If the current directory cannot be obtained.
  */
-inline std::string findInputPath(const std::string &filename)
+std::string findInputPath(const std::string &filename)
 {
     if (filename.empty() || filename.find_first_of("/:") != std::string::npos)
     {
@@ -191,7 +191,7 @@ inline std::string findInputPath(const std::string &filename)
  * @param[out] h Image height in pixels.
  * @return true on success, false if reading or allocating the image fails.
  */
-inline bool loadRgbImage(const char *file, unsigned char **data, unsigned int *w, unsigned int *h)
+bool loadRgbImage(const char *file, unsigned char **data, unsigned int *w, unsigned int *h)
 {
     unsigned char *idata = nullptr;
     unsigned int channels = 0;
@@ -248,7 +248,7 @@ inline bool loadRgbImage(const char *file, unsigned char **data, unsigned int *w
  * @pre Dimensions are positive and pixels contains width * height * rgbChannels bytes.
  * @return true if the header and raster were written and the file closed successfully.
  */
-inline bool saveRgbImage(const char *path, int width, int height,
+bool saveRgbImage(const char *path, int width, int height,
                          const std::vector<unsigned char> &pixels)
 {
     FILE *file = nullptr;
