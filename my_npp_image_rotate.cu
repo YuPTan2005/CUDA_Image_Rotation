@@ -21,7 +21,7 @@
  */
 
 #include "npp_arch_helper.cuh"
-#include "ppm_io.cuh"
+#include "pgm_ppm_io.cuh"
 
 #include <cmath>
 #include <cstddef>
