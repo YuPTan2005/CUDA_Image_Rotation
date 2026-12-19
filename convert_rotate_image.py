@@ -1,8 +1,8 @@
 """
-Rotate a PNG with the CUDA NPP executable, or convert an existing PPM to PNG.
+Rotate a PNG with the CUDA NPP executable, or convert a PPM or PGM to PNG.
 
 Author: Tan Yu Ping
-Last updated: 2026-12-14
+Last updated: 2026-12-19
 Version: 1.0
 """
 
@@ -75,8 +75,7 @@ def rotate_to_ppm(input_path: Path, angle: float,
 def render_image(source: Path, destination: Path, angle: float | None = None, 
                 rotation_exe: Path | None = None):
     """
-    Performs file format conversion using ppm image file or image rotation process
-    using png image file, then write the output image as png file at destination.
+    Convert a PPM or PGM image, or rotate a PNG image, then save the result as PNG.
 
     Input(s):
     - source: The path leading to image data
@@ -84,11 +83,12 @@ def render_image(source: Path, destination: Path, angle: float | None = None,
     - angle (optional): Angle in degree value to perform rotation. Omit if
                         doing conversion.
     - rotation_exe (optional): Path leading to an executable file that performs
-                            image rotation. Omit if doing conversion.
+                               image rotation. Omit if doing conversion.
     """
     if angle is not None and rotation_exe is not None:
         source = rotate_to_ppm(source, angle, destination.parent, rotation_exe)
     
+    # Pillow's PPM decoder also reads grayscale PGM images.
     with Image.open(source, formats=["PPM"]) as image:
         image.save(destination, format="PNG")
 
@@ -104,8 +104,8 @@ def main():
     rotate.add_argument("--angle", default=180.0, type=float, help="Rotation angle in degrees.")
     rotate.add_argument("--output", type=Path, help="Output path. Defaults to <input>_rotated.png.")
 
-    convert = commands.add_parser("convert", help="Convert a PPM to a PNG with the same basename.")
-    convert.add_argument("--file", required=True, type=Path, help="Input PPM path.")
+    convert = commands.add_parser("convert", help="Convert a PPM or PGM to a PNG with the same basename.")
+    convert.add_argument("--file", required=True, type=Path, help="Input PPM or PGM path.")
 
     args = parser.parse_args()
     input_path = args.file.absolute()

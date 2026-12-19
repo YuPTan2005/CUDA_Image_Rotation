@@ -1,14 +1,8 @@
 ﻿"""
 Desktop interface for convert_rotate_image and the CUDA NPP rotator.
 
-Workable command for packaging this file into an executable file, assuming 
-the current working directory is the parent folder of this file and
-PyInstaller is installed in the Powershell environment:
-    python -m PyInstaller --onefile --windowed --name ImageStudio --distpath . 
-        --add-binary "my_npp.exe:." image_studio.py
-
 Author: Tan Yu Ping
-Last Updated: 2026-12-18
+Last Updated: 2026-12-19
 Version: 1.0
 """
 
@@ -34,9 +28,10 @@ def preview(path: Path) -> Image.Image | None:
 
     Output(s):
     - Pillow.Image.Image object of a png image's thumbnail
-    - None if the image's file format is ppm
+    - None for a PPM or PGM image
     """
     with Image.open(path, formats=["PNG", "PPM"]) as image:
+        # Pillow uses the PPM format identifier for both PPM and PGM files.
         if image.format == "PPM":
             return None
         
@@ -48,6 +43,17 @@ def process(source: Path, staged_result: Path, angle: float | None) -> Image.Ima
     """
     Perform file format conversion or image rotation, then return the
     Pillow.Image.Image object that contains the processed image data.
+
+    Input(s):
+    - source: The path leading to the input image file to be processed
+    - staged_result: The folder to store the intermediate files
+    - angle: The float value to be applied on rotation angle, None if 
+             doing conversion
+
+    Output(s):
+    - Pillow.Image.Image object of the image stored at staged_result after
+      image processing
+    - None if the processed image file at staged_result path is ppm format
     """
     render_image(source, staged_result, angle=angle, rotation_exe=ENGINE)
     return preview(staged_result)
@@ -81,7 +87,7 @@ class Studio:
 
         # Select input image file feature widget
         ttk.Button(panel, text="Open image...", command=self.browse).grid(row=1, column=0)
-        self.filename = ttk.Label(panel, text="Choose a PNG or PPM file", wraplength=610)
+        self.filename = ttk.Label(panel, text="Choose a PNG, PPM, or PGM file", wraplength=610)
         self.filename.grid(row=1, column=1, columnspan=2, sticky="w", padx=12)
 
         # Widget to show the result png image
@@ -122,15 +128,14 @@ class Studio:
             self.canvas.configure(image=self.photo, text="")
             return True
         else:
-            self.canvas.configure(text="PPM file is unviewable, convert it first.")
+            self.canvas.configure(image="", text="Convert this image to PNG to preview it.")
             return False
 
     def browse(self):
         """
-        Ask for a png or ppm file to load and display its content in the canvas,
-        then set a default output path.
+        Ask for a PNG, PPM, or PGM file, then set a default output path.
         """
-        name = filedialog.askopenfilename(filetypes=[("PNG and PPM images", "*.png *.ppm")])
+        name = filedialog.askopenfilename(filetypes=[("PNG, PPM, and PGM images", ("*.png", "*.ppm", "*.pgm"))])
         if name:
             self._load(Path(name))
     
@@ -154,10 +159,9 @@ class Studio:
                 self.slider.configure(state="normal")
                 self.set_output(None, True)
             else:
-                self.another_format = ".ppm" if path.suffix.lower() == ".png" else ".png"
-                self.convert.configure(text="Convert to " + self.another_format[1:].upper(), state="normal")
+                self.convert.configure(text="Convert to PNG", state="normal")
                 self.slider.configure(state="disabled")
-                self.set_output(path.with_suffix(self.another_format), True)
+                self.set_output(path.with_suffix(".png"), True)
 
         except Exception as error:
             messagebox.showerror("Cannot open image", str(error))
