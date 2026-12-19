@@ -1,1 +1,5 @@
+# Ignore all executable files for development testing purpose
 *.exe
+
+!ImageStudio.exe
+!my_npp.exe
